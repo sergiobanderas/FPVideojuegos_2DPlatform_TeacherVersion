@@ -9,7 +9,12 @@ public class EnemyMovement : MonoBehaviour
     [SerializeField] float groundCheckOffset = 0.1f; // Offset for ground check
     [SerializeField] bool enemyDetection = false;
 
+    [Header("Stomp")]
+    [SerializeField] float stompBounce = 15f; // Upward speed given to the player after a stomp
+
     Rigidbody2D rb;
+    Collider2D myCollider;
+    bool isDead = false;
 
     enum facing
     {
@@ -29,6 +34,7 @@ public class EnemyMovement : MonoBehaviour
         }
 
         rb = GetComponent<Rigidbody2D>();
+        myCollider = GetComponent<Collider2D>();
     }
 
     void FixedUpdate()
@@ -71,6 +77,8 @@ public class EnemyMovement : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
+        if (isDead) return; // Already stomped this frame (the player has two colliders)
+
         if (other.CompareTag("Enemy") && enemyDetection)
         {
             TurnAround();
@@ -78,8 +86,41 @@ public class EnemyMovement : MonoBehaviour
 
         if (other.CompareTag("Player"))
         {
-            other.GetComponent<PlayerHealth>().TakeDamage();
+            if (IsStompedBy(other))
+            {
+                other.GetComponent<PlayerMovement>().Bounce(stompBounce);
+                Die();
+            }
+            else
+            {
+                other.GetComponent<PlayerHealth>().TakeDamage();
+            }
         }
+    }
+
+    /// <summary>
+    /// A stomp is when the player is falling and its feet were above the centre of the enemy.
+    /// It works the same with or without weapons, because it only looks at physics.
+    /// </summary>
+    private bool IsStompedBy(Collider2D player)
+    {
+        float verticalSpeed = player.attachedRigidbody.linearVelocity.y;
+        bool isFalling = verticalSpeed < 0f;
+
+        // The trigger is detected after the physics step, when the player may already be deep inside
+        // the enemy (falling fast it moves ~0.5 units per step). So we check where the feet were
+        // BEFORE that step: current position minus the distance travelled in one FixedUpdate.
+        float feetBeforeStep = player.bounds.min.y - verticalSpeed * Time.fixedDeltaTime;
+        bool wasAbove = feetBeforeStep > myCollider.bounds.center.y;
+
+        return isFalling && wasAbove;
+    }
+
+    private void Die()
+    {
+        isDead = true;
+        //TODO: Add sound and particle effects for enemy death
+        Destroy(gameObject);
     }
 
 

@@ -1,17 +1,27 @@
 using UnityEngine;
 
+/// <summary>
+/// Lives next to the Animator (Character1) and forwards animation events
+/// to the scripts on the Player parent object.
+/// </summary>
 public class PlayerAnimationEvents : MonoBehaviour
 {
-    PlayerMovement player;
+    PlayerCombat combat;
 
     void Awake()
     {
-        player = GetComponentInParent<PlayerMovement>();
+        combat = GetComponentInParent<PlayerCombat>();
     }
 
-    // This method is called from the animation event in the "Shoot" animation clip
+    // Called from the animation event in the "PlayerShootArrow" clip
     public void ShootArrow()
     {
-        player.ShootArrow();
+        combat.ShootArrow();
+    }
+
+    // Called from the animation event in the "PlayerSwordAttack" clip (slash frame)
+    public void SwordHit()
+    {
+        combat.SwordHit();
     }
 }
