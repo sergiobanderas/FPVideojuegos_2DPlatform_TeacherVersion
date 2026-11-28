@@ -105,15 +105,7 @@ public class EnemyMovement : MonoBehaviour
     private bool IsStompedBy(Collider2D player)
     {
         float verticalSpeed = player.attachedRigidbody.linearVelocity.y;
-        bool isFalling = verticalSpeed < 0f;
-
-        // The trigger is detected after the physics step, when the player may already be deep inside
-        // the enemy (falling fast it moves ~0.5 units per step). So we check where the feet were
-        // BEFORE that step: current position minus the distance travelled in one FixedUpdate.
-        float feetBeforeStep = player.bounds.min.y - verticalSpeed * Time.fixedDeltaTime;
-        bool wasAbove = feetBeforeStep > myCollider.bounds.center.y;
-
-        return isFalling && wasAbove;
+        return verticalSpeed < 0f; // Check if the player is falling
     }
 
     private void Die()
