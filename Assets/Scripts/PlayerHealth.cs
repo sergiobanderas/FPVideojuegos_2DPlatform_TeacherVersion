@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections;
@@ -23,6 +24,10 @@ public class PlayerHealth : MonoBehaviour
     private int currentHealth;
 
     public bool IsAlive => isAlive;
+
+    // Other scripts (e.g. PostProcessFeedback) listen to these events
+    public event Action Damaged;
+    public event Action Died;
 
     void Start()
     {
@@ -57,6 +62,7 @@ public class PlayerHealth : MonoBehaviour
         else
         {
             StartCoroutine(Blink(4));
+            Damaged?.Invoke();
         }
     }
 
@@ -78,6 +84,7 @@ public class PlayerHealth : MonoBehaviour
         rb.gravityScale = 1f;
         rb.linearVelocity = deathKick;
 
+        Died?.Invoke();
         FindAnyObjectByType<GameSession>().ProcessPlayerDeath();
     }
 
