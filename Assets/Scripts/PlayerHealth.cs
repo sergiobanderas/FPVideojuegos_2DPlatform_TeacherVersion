@@ -1,46 +1,84 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using System.Collections;
 
 public class PlayerHealth : MonoBehaviour
 {
     [Header("Health Settings")]
-    [SerializeField] private int maxHealth = 3;    
-    
+    [SerializeField] private int maxHealth = 3;
+
     [Header("Blink Settings")]
     [SerializeField] private float blinkDuration = 0.2f;
     [SerializeField] private Color blinkColor = Color.red;
 
+    [Header("Death Settings")]
+    [SerializeField] private Vector2 deathKick = new Vector2(0f, 10f); // Little jump when dying
+    [SerializeField] private Color deadColor = new Color(0.4f, 0.4f, 0.4f, 1f);
+
     private SpriteRenderer spriteRenderer;
+    private Rigidbody2D rb;
 
-
-    private bool isVulnerable = true; 
+    private bool isVulnerable = true;
+    private bool isAlive = true;
     private int currentHealth;
+
+    public bool IsAlive => isAlive;
 
     void Start()
     {
         currentHealth = maxHealth;
+        rb = GetComponent<Rigidbody2D>();
         spriteRenderer = transform.GetChild(0).GetChild(0).GetComponent<SpriteRenderer>();
     }
 
+    void Update()
+    {
+        // Spikes kill instantly (same rule as TileVania). We ask the Rigidbody2D,
+        // so it works with any of the player's colliders.
+        if (isAlive && rb.IsTouchingLayers(LayerMask.GetMask("Hazards")))
+        {
+            Die();
+        }
+    }
+
     /// <summary>
-    /// Reduces the player's health by 1 and triggers the blinking effect if the player is vulnerable. 
-    /// If health reaches 0, the player dies. 
+    /// Reduces the player's health by 1 and triggers the blinking effect if the player is vulnerable.
+    /// If health reaches 0, the player dies.
     /// </summary>
     public void TakeDamage()
     {
-        if (isVulnerable)
+        if (!isAlive || !isVulnerable) return;
+
+        currentHealth--;
+        if (currentHealth <= 0)
         {
-            currentHealth --;
-            if (currentHealth <= 0)
-            {
-                //TODO: Implement die logic 
-                Debug.Log("Player has died");              
-            }
-            else
-            {
-                StartCoroutine(Blink(4));
-            }
+            Die();
         }
+        else
+        {
+            StartCoroutine(Blink(4));
+        }
+    }
+
+    /// <summary>
+    /// Stops the player and tells the GameSession, which takes a life and reloads the level.
+    /// </summary>
+    private void Die()
+    {
+        if (!isAlive) return;
+        isAlive = false;
+
+        StopAllCoroutines();
+        spriteRenderer.color = deadColor;
+
+        // No more input: movement and combat stop listening
+        GetComponent<PlayerInput>().enabled = false;
+        GetComponent<PlayerMovement>().enabled = false;
+        GetComponent<PlayerCombat>().enabled = false;
+        rb.gravityScale = 1f;
+        rb.linearVelocity = deathKick;
+
+        FindAnyObjectByType<GameSession>().ProcessPlayerDeath();
     }
 
     /// <summary>
@@ -72,7 +110,4 @@ public class PlayerHealth : MonoBehaviour
             TakeDamage();
         }
     }
-
-    
-
 }

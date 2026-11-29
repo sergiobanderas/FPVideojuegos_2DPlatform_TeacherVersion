@@ -17,10 +17,10 @@ TagManager:
   - Player
   - Ladders
   - Enemy
+  - Bouncing
+  - Hazards
   - 
-  - 
-  - 
-  - 
+  - Interactables
   - 
   - 
   - 
@@ -45,11 +45,20 @@ TagManager:
   - name: Background
     uniqueID: 2543993153
     locked: 0
+  - name: Water
+    uniqueID: 2971867319
+    locked: 0
   - name: Ladders
     uniqueID: 2038679481
     locked: 0
   - name: Ground
     uniqueID: 4171849441
+    locked: 0
+  - name: Hazards
+    uniqueID: 3930921663
+    locked: 0
+  - name: Interactables
+    uniqueID: 854703421
     locked: 0
   - name: Enemy
     uniqueID: 450208069
